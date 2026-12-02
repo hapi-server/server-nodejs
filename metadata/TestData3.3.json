@@ -20,6 +20,7 @@
     "id": "TestData3.3",
     "title": "Server using HAPI 3.3 additions",
     "HAPI": "3.3",
+    "description": "A test data server that has datasets that use new features in HAPI 3.3",
     "contact": "rweigel@gmu.edu",
     "serverCitation": "https://doi.org/10.1186/1742-9994-10-80",
     "note": ["note 1", "note 2"],
@@ -102,13 +103,13 @@
         "geoLocation": [1.0, 2.0, 3.0],
         "additionalMetadata": [
           {
-            "name": "Other metadata",
+            "name": "Other metadata via link",
             "schemaURL": "https://raw.githubusercontent.com/hapi-server/data-specification-schema/refs/heads/main/HAPI-data-access-schema-3.3.json",
             "aboutURL": "https://raw.githubusercontent.com/hapi-server/data-specification",
             "contentURL": "https://hapi-server.org/servers/TestData3.3/hapi/info?dataset=dataset2"
           },
           {
-            "name": "Other metadata",
+            "name": "Other metadata inline",
             "content": {
               "key1": "value1",
               "key2": "value2"
