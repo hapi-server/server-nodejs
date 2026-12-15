@@ -20,6 +20,7 @@
     "id": "TestData3.3",
     "title": "Server using HAPI 3.3 additions",
     "HAPI": "3.3",
+    "description": "A test data server that has datasets that use new features in HAPI 3.3",
     "contact": "rweigel@gmu.edu",
     "serverCitation": "https://doi.org/10.1186/1742-9994-10-80",
     "note": ["note 1", "note 2"],
@@ -45,9 +46,10 @@
         "sampleStopDate": "1970-01-01T00:01:11Z",
         "cadence": "PT1S",
         "datasetCitation": "https://doi.org/10.1901/jaba.1974.7-497a",
+        "resourceID": "https://doi.org/10.1029/TM003i001p00013",	  
+        "citation": "https://doi.org/10.1038/150405d0",	  
         "resourceURL": "https://hapi-server.org/servers/#server=TestData3.3&dataset=dataset1",
         "resourceID": "TestData3.3/dataset1",
-        "citation": "Please use the DOI given in datasetCitation and thank your parents in the acknowledgements of any paper.",
         "licenseURL": ["https://spdx.org/licenses/CC-BY-1.0", "https://spdx.org/licenses/C-UDA-1.0"],
         "provenance": "Data providers can add free text here describing where the data came from, upstream sources, etc.",
         "unitsSchema": "vounits1.1",
@@ -101,7 +103,9 @@
         "sampleStartDate": "1970-01-01Z",
         "sampleStopDate": "1970-01-01T00:01:11Z",
         "cadence": "PT1S",
-        "resourceID": "https://doi.org/10.1901/jaba.1974.7-497a",
+        "datasetCitation": "https://spase-metadata.org/NASA/NumericalData/MMS/4/HotPlasmaCompositionAnalyzer/Burst/Level2/Ion/PT0.625",
+        "resourceID": "https://doi.org/10.1029/TM003i001p00013",	  
+        "citation": "https://doi.org/10.1038/150405d0",	  
         "licenseURL": ["https://spdx.org/licenses/CC-BY-1.0", "https://spdx.org/licenses/C-UDA-1.0"],
         "provenance": "Data providers can add free text here describing where the data came from, upstream sources, etc.",
         "unitsSchema": "vounits1.1",
@@ -110,13 +114,13 @@
         "geoLocation": [1.0, 2.0, 3.0],
         "additionalMetadata": [
           {
-            "name": "Other metadata",
+            "name": "Other metadata via link",
             "schemaURL": "https://raw.githubusercontent.com/hapi-server/data-specification-schema/refs/heads/main/HAPI-data-access-schema-3.3.json",
             "aboutURL": "https://raw.githubusercontent.com/hapi-server/data-specification",
-            "contentURL": "https://hapi-server.org/servers/TestData3.3/hapi/info?dataset=dataset2"
+            "contentURL": "https://hapi-server.org/servers/TestData3.3/hapi/info?dataset=dataset1"
           },
           {
-            "name": "Other metadata",
+            "name": "Other metadata inline",
             "content": {
               "key1": "value1",
               "key2": "value2"
@@ -147,7 +151,7 @@
     },
     {
       "id": "dataset3",
-      "title": "dataset3 - Same as dataset 2 but with a parameter names with a space.",
+      "title": "dataset3 - Same as dataset 2 but with parameter names with a space.",
       "info": {
         "startDate": "1970-01-01Z",
         "stopDate": "1970-01-01T00:02Z",
@@ -173,6 +177,9 @@
           ],
           "coordinateSystemName": "GSM"
         },
+        "datasetCitation": "https://spase-metadata.org/NASA/NumericalData/MMS/4/HotPlasmaCompositionAnalyzer/Burst/Level2/Ion/PT0.625",
+        "resourceID": "spase://NASA/NumericalData/MMS/4/HotPlasmaCompositionAnalyzer/Burst/Level2/Ion/PT0.625S",
+        "citation": "https://doi.org/10.1038/150405d0",
         "parameters": [
           {
             "name": "Time",
