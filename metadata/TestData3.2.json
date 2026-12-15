@@ -33,8 +33,10 @@
         "sampleStartDate": "1981-09-16T02:19Z",
         "sampleStopDate": "1981-09-17T19:24Z",
         "cadence": "PT7H",
-          "datasetCitation": "https://doi.org/10.1901/jaba.1974.7-497a",                                                                   "resourceID": "https://doi.org/10.1029/TM003i001p00013",                                                                         "citation": "Please cite John Doe from Some Institution",
-	  "parameters": [
+        "datasetCitation": "https://spase-metadata.org/NASA/NumericalData/MMS/4/HotPlasmaCompositionAnalyzer/Burst/Level2/Ion/PT0.625",
+        "resourceID": "spase://NASA/NumericalData/MMS/4/HotPlasmaCompositionAnalyzer/Burst/Level2/Ion/PT0.625S",
+        "citation": "Please cite John Doe from Some Institution",
+	"parameters": [
           {
             "name": "Time",
             "description": "Start time of data in image",
