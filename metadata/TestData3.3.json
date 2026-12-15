@@ -54,8 +54,16 @@
         "note": "a note about dataset",
         "warning": "a warning about dataset",
         "location": {
-          "point": [1.0, 2.0, 3.0],
-          "vectorComponents": ["x", "y", "z"],
+          "point": [
+            1,
+            2,
+            3
+          ],
+          "vectorComponents": [
+            "x",
+            "y",
+            "z"
+          ],
           "units": "m",
           "coordinateSystemName": "GSM"
         },
@@ -147,6 +155,24 @@
         "sampleStopDate": "1970-01-01T00:01:11Z",
         "citation": "https://doi.org/10.1901/jaba.1974.7-497a",
         "cadence": "PT1S",
+        "location": {
+          "point": [
+            1,
+            2,
+            3
+          ],
+          "vectorComponents": [
+            "altitude",
+            "latitude",
+            "longitude"
+          ],
+          "units": [
+            "m",
+            "deg",
+            "deg"
+          ],
+          "coordinateSystemName": "GSM"
+        },
         "parameters": [
           {
             "name": "Time",
