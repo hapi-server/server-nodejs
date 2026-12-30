@@ -42,7 +42,7 @@
   },
   "scripts": {
     "start": "node server.js --port 8998",
-    "test": "npm run test-server-http && npm run test-server-https && npm run test-subset && npm run test-cli",
+    "test": "node test/test-time-range.js && npm run test-server-http && npm run test-server-https && npm run test-subset && npm run test-cli",
     "start-dev": "npm run link-verifier link-ui; node server.js --port 8998",
     "test-server-http": "node test/test-server.js",
     "test-server-https": "node test/test-server.js --https",

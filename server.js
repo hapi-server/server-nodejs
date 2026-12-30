@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 const path = require('path')
-const moment = require('moment') // Time library http://moment.js
+const timeRange = require('./lib/timeRange.js')
 const compress = require('compression') // Express compression module
 
 const express = require('express') // Client/server library
@@ -265,12 +265,13 @@ function apiInit (CATALOG, PREFIX) {
     header.status.x_stopDateRequested = req.query['time.max'] || req.query.stop
     header.status.x_parentDataset = req.query.id || req.query.dataset
 
-    // timeCheck() returns integer error code if error or true if no error.
-    const timeOK = timeCheck(header)
-    if (timeOK !== true) {
-      error(req, res, hapiVersion, timeOK)
+    const range = timeRange(header)
+    if (typeof range === 'number') {
+      error(req, res, hapiVersion, range)
       return
     }
+    header.status.x_startDateNormalized = range.start
+    header.status.x_stopDateNormalized = range.stop
 
     header.format = 'csv' // Set default format
     if (req.query.format) {
@@ -417,6 +418,7 @@ function info (req, res, catalog) {
 }
 
 function data (req, res, catalog, header, include) {
+  const { x_startDateNormalized: start, x_stopDateNormalized: stop } = header.status
   // Extract command line command and replace placeholders.
   const dataConfig = metadata(catalog, 'data')
 
@@ -436,7 +438,7 @@ function data (req, res, catalog, header, include) {
       })
       .web(req, res, { target: dataConfig.proxy })
   } else {
-    const com = buildcom(dataConfig, header, req)
+    const com = buildcom(dataConfig, header)
     executeCommand(com, req, res, dataConfig.timeout, dataConfig.formats, header, include, (err) => {
       if (!err) {
         return
@@ -456,10 +458,7 @@ function data (req, res, catalog, header, include) {
     })
   }
 
-  function buildcom (d, header, req) {
-    const start = normalizeTime(req.query['time.min'] || req.query.start)
-    const stop = normalizeTime(req.query['time.max'] || req.query.stop)
-
+  function buildcom (d, header) {
     let com = ''
 
     if (d.file || d.url) {
@@ -560,38 +559,6 @@ function data (req, res, catalog, header, include) {
     return fieldstr
   }
 
-  function normalizeTime (timestr) {
-    // Convert to YYYY-MM-DDTHH:MM:SS.FFFFFFFFFZ
-    // (nanosecond precision). All command line programs
-    // will be given this format.
-
-    // Need to extract it here and then insert at end
-    // because moment.utc(timestr).toISOString()
-    // ignores sub-millisecond parts of time string.
-    const re = /.*\.[0-9]{3}([0-9].*)Z/
-    let submilli = '000000'
-    if (re.test(timestr)) {
-      submilli = timestr.replace(/.*\.[0-9]{3}([0-9].*)Z$/, '$1')
-      const pad = '0'.repeat(6 - submilli.length)
-      submilli = submilli + pad
-    }
-
-    if (/^[0-9]{4}Z$/.test(timestr)) {
-      timestr = timestr.slice(0, -1) + '-01-01T00:00:00.000Z'
-    }
-    if (/^[0-9]{4}-[0-9]{2}Z$/.test(timestr)) {
-      timestr = timestr.slice(0, -1) + '-01T00:00:00.000Z'
-    }
-    if (/^[0-9]{4}-[0-9]{3}Z$/.test(timestr)) {
-      timestr = timestr.slice(0, -1) + 'T00:00:00.000Z'
-    }
-    if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}Z$/.test(timestr)) {
-      timestr = timestr.slice(0, -1) + 'T00:00:00.000Z'
-    }
-    timestr = moment.utc(timestr).toISOString()
-    timestr = timestr.slice(0, -1) + submilli + 'Z'
-    return timestr
-  }
 
   function replacevars (com, isURL) {
     const dataset = req.query.id || req.query.dataset
@@ -605,13 +572,10 @@ function data (req, res, catalog, header, include) {
       com = com.replace('${{parameters}}', '')
     }
 
-    const start = req.query['time.min'] || req.query.start
-    const stop = req.query['time.max'] || req.query.stop
-    // Times don't need to be quoted
-    com = com.replace('${start}', normalizeTime(start))
-    com = com.replace('${stop}', normalizeTime(stop))
-    com = com.replace('${{start}}', normalizeTime(start))
-    com = com.replace('${{stop}}', normalizeTime(stop))
+    com = com.replace('${start}', start)
+    com = com.replace('${stop}', stop)
+    com = com.replace('${{start}}', start)
+    com = com.replace('${{stop}}', stop)
 
     if (!isURL) {
       if (process.platform.startsWith('win')) {
@@ -717,7 +681,7 @@ function queryCheck (req, res, hapiVersion, catalog, type) {
       error(req, res, hapiVersion, 1402)
       return
     }
-    if (!req.query['time.max'] && !req.query.start) {
+    if (!req.query['time.max'] && !req.query.stop) {
       error(req, res, hapiVersion, 1403)
       return
     }
@@ -737,92 +701,6 @@ function queryCheck (req, res, hapiVersion, catalog, type) {
   return true
 }
 
-function timeCheck (header) {
-  const validHAPITime = require('hapi-server-verifier').is.HAPITime
-
-  // TODO: Handle less than milliseconds resolution.
-  // TODO: If one of the times had Z and the other does not,
-  // should warn that all time stamps are interpreted as Z.
-
-  const times = [
-    header.status.x_startDateRequested,
-    header.status.x_stopDateRequested,
-    header.startDate, header.stopDate
-  ]
-
-  for (let i = 0; i < times.length; i++) {
-    // moment.js says YYYY-MM-DD and YYYY-DOY with no Z is
-    // "... not in a recognized RFC2822 or ISO format. moment
-    // construction falls back to js Date(), which is not reliable
-    // across all browsers and versions."
-    // But HAPI says it is valid.
-    times[i] = times[i].replace(/Z$/, '')
-    if (times[i].length === 8 || times[i].length === 10) {
-      times[i] = times[i] + 'T00:00:00.000'
-    }
-    // YYYY or YYYYZ is not valid ISO according to moment.js
-    if (times[i].length === 4) {
-      times[i] = times[i] + '-01-01T00:00:00.000'
-    }
-    // Make all times UTC
-    times[i] = times[i] + 'Z'
-    times[i] = times[i].replace(/\.Z/, '.0Z') // moment.js says .Z is invalid.
-  }
-
-  let r = validHAPITime(times[0], header.HAPI)
-  if (r.error) {
-    return 1402
-  }
-  r = validHAPITime(times[1], header.HAPI)
-  if (r.error) {
-    return 1403
-  }
-
-  function leapshift (time) {
-    let shift = 0
-    if (time.match(/^[0-9]{4}-[0-9]{3}/)) {
-      if (time.match(/23:59:60/)) {
-        time = time.replace(/:60/, ':59')
-        shift = 1000
-      }
-    }
-    if (time.match(/^[0-9]{4}-[0-9]{2}-/)) {
-      if (time.match(/23:59:60/)) {
-        time = time.replace(/:60/, ':59')
-        shift = 1000
-      }
-    }
-    return { time, shift }
-  }
-
-  const timesms = []
-  for (let i = 0; i < 4; i++) {
-    let shift = 0
-    if (!moment(times[0], moment.ISO_8601).isValid()) {
-      // Change 60th second to 59.
-      const obj = leapshift(times[0])
-      if (obj.shift > 0) { // Error was due to leap second.
-        times[0] = obj.time
-        shift = obj.shift
-      } else {
-        return 1500 // Unexpected error.
-      }
-    }
-    timesms[i] = moment(times[i]).valueOf() + shift
-  }
-
-  if (timesms[1] <= timesms[0]) { // Stop requested <= start requested
-    return 1404
-  }
-  if (timesms[0] < timesms[2]) { // Start requested < start available
-    return 1405
-  }
-  if (timesms[1] > timesms[3]) { // Stop requested > stop available
-    return 1405
-  }
-
-  return true
-}
 
 // HAPI errors
 function error (req, res, hapiVersion, code, message, messageFull) {
