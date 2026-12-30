@@ -4,6 +4,7 @@ import sys
 import urllib3
 import argparse
 from datetime import datetime, timedelta
+from urllib.parse import quote
 
 http = urllib3.PoolManager()
 
@@ -69,9 +70,10 @@ startdt = datetime.strptime(start[0:10], '%Y-%m-%d')
 stopdt = datetime.strptime(stop[0:10], '%Y-%m-%d')
 
 date = startdt
+dataset_path = quote(args['dataset'], safe="/!'()*")
 while date <= stopdt:
   file_date = date.strftime('%Y-%m-%d')
-  file_url = ROOT + f'log/{args["dataset"]}/log/{file_date}.csv'
+  file_url = ROOT + f'log/{dataset_path}/log/{file_date}.csv'
   date = date + timedelta(days=1)
   try:
     http = urllib3.PoolManager()

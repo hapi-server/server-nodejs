@@ -65,6 +65,8 @@ node server.js
 
 This server is tested on Linux and OS-X.
 
+If startup reports a missing `HAPI-data-access-schema-2.0-1.json`, update the checkout and run `npm install`. The pinned verifier discovers the available schema filenames instead of requiring that obsolete filename.
+
 <a name="Examples"></a>
 # 3 Examples
 

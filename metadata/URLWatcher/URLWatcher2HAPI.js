@@ -78,7 +78,8 @@ superagent
     for (const testCategory of testCategories) {
       const categoryPaths = res.body[testCategory]
       for (const test of categoryPaths) {
-        allPaths.push(testCategory + '/' + test)
+        // URLWatcher stores each name as an encoded directory; only this slash is a separator.
+        allPaths.push([testCategory, test].map(encodeURIComponent).join('/'))
       }
     }
     processDirs(allPaths)
@@ -88,7 +89,8 @@ function processDirs (dirs) {
   processDirs.done = 0
 
   for (const dir of dirs) {
-    const dirURL = urlwatcher + 'log/' + dir + '/log/files.json'
+    const logURL = urlwatcher + 'log/' + dir.split('/').map(encodeURIComponent).join('/')
+    const dirURL = logURL + '/log/files.json'
     superagent
       .get(dirURL)
       .end((err, res) => {
@@ -96,12 +98,12 @@ function processDirs (dirs) {
           console.error(`Could not get ${dirURL}`)
           process.exit(1)
         }
-        processFiles(dir, res.body)
+        processFiles(dir, logURL, res.body)
       })
   }
 
-  function processFiles (dir, files) {
-    const settingsURL = urlwatcher + 'log/' + dir + '/settings.json'
+  function processFiles (dir, logURL, files) {
+    const settingsURL = logURL + '/settings.json'
     superagent
       .get(settingsURL)
       .end((err, res) => {

@@ -27,7 +27,7 @@
     "express": "^4.15.3",
     "glob-fs": "*",
     "hapi-server-ui": "git+https://github.com/hapi-server/server-ui.git#master",
-    "hapi-server-verifier": "github:hapi-server/verifier-nodejs",
+    "hapi-server-verifier": "git+https://github.com/hapi-server/verifier-nodejs.git#ad9f6a5a09d3499ba055ea1adbb21c7651611be8",
     "https": "^1.0.0",
     "log": "git+https://github.com/rweigel/log.git#main",
     "moment": "^2.18.1",
@@ -37,6 +37,7 @@
     "semver": "^7.5.4",
     "superagent": "^6.1.0",
     "ws": "^8.18.1",
+    "xml2js": "0.4.23",
     "yargs": "^8.0.1"
   },
   "scripts": {
